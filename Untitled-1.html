@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esencia | Perfumería de Autor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables de color para mantener la consistencia */
+        :root {
+            --color-bg: #FAFAFA;
+            --color-text: #1A1A1A;
+            --color-overlay: rgba(250, 250, 250, 0.6);
+        }
+
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+
+        /* Tipografía para títulos */
+        h1, h2, .logo {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- Navegación (Actualizado) --- */
+        header {
+            position: fixed; /* Cambiado de absolute a fixed */
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000; /* Muy alto para que pase por encima de TODO */
+            transition: all 0.4s ease; /* Transición suave para el cambio */
+            background-color: transparent;
+        }
+        /* Efecto de cristal al bajar (Glassmorphism) */
+        header.scrolled {
+            padding: 1rem 5%; /* Se hace un poco más delgada la barra */
+            background-color: rgba(250, 250, 250, 0.85); /* Fondo claro semitransparente */
+            backdrop-filter: blur(10px); /* Efecto de desenfoque del fondo */
+            -webkit-backdrop-filter: blur(10px); /* Soporte para Safari */
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05); /* Sombra elegante */
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: var(--color-text);
+        }
+
+        nav a {
+            margin-left: 2.5rem;
+            text-decoration: none;
+            color: var(--color-text);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: opacity 0.3s ease;
+        }
+
+        nav a:hover {
+            opacity: 0.6;
+        }
+
+        /* --- Sección Hero --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            /* Imagen de fondo de prueba con un overlay claro para legibilidad */
+            background: linear-gradient(var(--color-overlay), var(--color-overlay)), 
+                        url('https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 5vw, 5rem);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            line-height: 1.1;
+            animation: fadeUp 1.2s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin-bottom: 3rem;
+            line-height: 1.8;
+            font-weight: 300;
+            animation: fadeUp 1.2s ease-out 0.3s forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* Botón estilo Ghost */
+        .btn-ghost {
+            display: inline-block;
+            padding: 16px 45px;
+            border: 1px solid var(--color-text);
+            background: transparent;
+            color: var(--color-text);
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            animation: fadeUp 1.2s ease-out 0.6s forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-text);
+            color: var(--color-bg);
+        }
+
+        /* --- Animaciones --- */
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* --- Sección Colección --- */
+        .coleccion {
+            padding: 5rem 5%;
+            background-color: var(--color-bg);
+            text-align: center;
+        }
+
+        .coleccion h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        .coleccion > p {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 4rem;
+            font-weight: 300;
+        }
+
+        /* Cuadrícula de productos */
+        .grid-productos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .producto {
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--color-text);
+        }
+
+        /* Contenedor de la imagen (Actualizado) */
+        .img-container {
+            position: relative; /* Necesario para contener el overlay */
+            width: 100%;
+            height: 380px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            background-color: #EFEFEF;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        /* Efecto de zoom en la imagen */
+        .producto:hover .img-container img {
+            transform: scale(1.1);
+        }
+
+        /* --- Nuevo Overlay de Ingredientes --- */
+        .overlay-ingredientes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(26, 26, 26, 0.85); /* Fondo oscuro semitransparente */
+            color: var(--color-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; /* Oculto por defecto */
+            transition: opacity 0.5s ease;
+            padding: 2rem;
+            z-index: 2;
+        }
+
+        /* Mostrar overlay al pasar el cursor */
+        .producto:hover .overlay-ingredientes {
+            opacity: 1;
+        }
+
+        .titulo-notas {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(250, 250, 250, 0.3);
+            padding-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .nota {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            letter-spacing: 1px;
+        }
+
+        .producto:hover .img-container img {
+            transform: scale(1.05);
+        }
+
+        .producto h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .notas-olfativas {
+            font-size: 0.85rem;
+            color: #888;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .precio {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+        /* --- Sección Historia --- */
+        .historia {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6rem 5%;
+            background-color: #F5F4F0; /* Un tono crema/arena muy sutil y elegante */
+            gap: 4rem;
+        }
+
+        .historia-texto {
+            flex: 1;
+            padding-left: 2rem;
+        }
+
+        .historia-texto h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .historia-texto p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            color: #444;
+        }
+
+        .historia-img {
+            flex: 1;
+        }
+
+        .historia-img img {
+            width: 100%;
+            height: auto;
+            border-radius: 2px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); /* Sombra muy suave para dar profundidad */
+        }
+
+        /* Ajuste para pantallas móviles */
+        @media (max-width: 768px) {
+            .historia {
+                flex-direction: column;
+                padding: 4rem 5%;
+            }
+            .historia-texto {
+                padding-left: 0;
+                order: 2; /* Pone el texto debajo de la imagen en móviles */
+            }
+            .historia-img {
+                order: 1;
+                margin-bottom: 2rem;
+            }
+        }
+        /* --- Footer --- */
+        footer {
+            background-color: #1A1A1A; /* Gris casi negro, muy elegante */
+            color: #FAFAFA;
+            padding: 5rem 5% 2rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 4rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-col h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #FFFFFF;
+        }
+
+        .footer-col p, .footer-col a {
+            color: #A0A0A0; /* Gris claro para los enlaces y texto */
+            font-size: 0.85rem;
+            line-height: 1.8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.8rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-col a:hover {
+            color: #FFFFFF;
+        }
+
+        /* Formulario del Newsletter */
+        .newsletter-form {
+            display: flex;
+            margin-top: 1.5rem;
+        }
+
+        .newsletter-form input {
+            padding: 12px 15px;
+            border: 1px solid #444;
+            background: transparent;
+            color: #FAFAFA;
+            outline: none;
+            flex: 1;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        .newsletter-form input::placeholder {
+            color: #666;
+        }
+
+        .newsletter-form button {
+            padding: 12px 20px;
+            background: #FAFAFA;
+            color: #1A1A1A;
+            border: none;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: background 0.3s ease;
+        }
+
+        .newsletter-form button:hover {
+            background: #CCCCCC;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid #333;
+            padding-top: 2rem;
+            font-size: 0.8rem;
+            color: #666;
+            letter-spacing: 1px;
+        }
+        /* --- Ajustes para el Footer en Móviles --- */
+        @media (max-width: 768px) {
+            footer {
+                /* Reducimos el exceso de espacio (padding) arriba y abajo */
+                padding: 3rem 5% 1.5rem; 
+            }
+
+            .footer-container {
+                /* Forzamos a que se muestre en 2 columnas en lugar de 1 sola */
+                grid-template-columns: 1fr 1fr; 
+                gap: 2rem 1.5rem; /* Reducimos la separación entre bloques */
+                margin-bottom: 2rem;
+            }
+
+            /* Hacemos que la sección de suscripción (la 4ta columna) abarque todo el ancho */
+            .footer-col:nth-child(4) {
+                grid-column: span 2; 
+                margin-top: 1rem;
+            }
+
+            .footer-col h4 {
+                margin-bottom: 0.8rem;
+            }
+
+            .footer-col p, .footer-col a {
+                margin-bottom: 0.5rem;
+            }
+        }
+        /* --- Menú Hamburguesa --- */
+        .menu-toggle {
+            display: none; /* Oculto por defecto en escritorio */
+            cursor: pointer;
+            z-index: 100; /* Asegura que el botón quede por encima del menú abierto */
+        }
+
+        /* Diseño de las 3 líneas */
+        .menu-toggle .bar {
+            display: block;
+            width: 25px;
+            height: 2px;
+            margin: 5px auto;
+            transition: all 0.3s ease-in-out;
+            background-color: var(--color-text);
+        }
+
+        /* Activar modo móvil */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav {
+                position: fixed;
+                top: 0;
+                left: -100%; /* Oculto fuera del lado izquierdo de la pantalla */
+                width: 100%;
+                height: 100vh; /* Ocupa el 100% de la altura de la pantalla */
+                background-color: var(--color-bg);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: left 0.4s ease;
+                z-index: 99;
+            }
+
+            nav.active {
+                left: 0; /* Desliza el menú hacia adentro de la pantalla */
+            }
+
+            nav a {
+                margin: 1.5rem 0; /* Más separación entre enlaces */
+                font-size: 1.5rem; /* Texto más grande para fácil lectura */
+                margin-left: 0;
+            }
+
+            /* --- Animación de las líneas a una 'X' --- */
+            .menu-toggle.is-active .bar:nth-child(2) {
+                opacity: 0; /* Oculta la línea central */
+            }
+            .menu-toggle.is-active .bar:nth-child(1) {
+                transform: translateY(7px) rotate(45deg); /* Cruza la primera línea */
+            }
+            .menu-toggle.is-active .bar:nth-child(3) {
+                transform: translateY(-7px) rotate(-45deg); /* Cruza la tercera línea */
+            }
+        }
+        /* --- Desactivar efectos hover en celulares --- */
+        @media (max-width: 768px) {
+            /* Ocultar la capa de ingredientes por completo para evitar toques accidentales */
+            .overlay-ingredientes {
+                display: none !important;
+            }
+
+            /* Evitar que la imagen haga zoom al tocarla en el celular */
+            .producto:hover .img-container img,
+            .producto:active .img-container img {
+                transform: scale(1) !important;
+            }
+        }
+        /* --- Efecto Reveal al Scroll --- */
+        
+        /* Estado inicial del elemento: Oculto y 30px hacia abajo */
+        .reveal {
+            position: relative;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.8s ease-out; /* Duración y suavidad de la animación */
+        }
+
+        /* Estado activo: Visible y en su posición correcta */
+        .reveal.active {
+            transform: translateY(0px);
+            opacity: 1;
+        }
+
+        /* Pequeño delay opcional para elementos que van en grupo (staggered) */
+        .delay-1 { transition-delay: 0.2s; }
+        .delay-2 { transition-delay: 0.4s; }
+        .delay-3 { transition-delay: 0.6s; }
+    </style>
+</head>
+<body>
+
+    <!-- Cabecera / Menú -->
+    <header>
+        <a href="#" class="logo">ESENCIA.</a>
+        
+        <!-- Ícono del menú hamburguesa -->
+        <div class="menu-toggle" id="mobile-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+
+        <nav id="nav-menu">
+            <a href="#coleccion" class="nav-link">Colección</a>
+            <a href="#historia" class="nav-link">Historia</a>
+            <a href="#contacto" class="nav-link">Contacto</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>El arte de la memoria olfativa.</h1>
+        <p>Descubre una colección de fragancias diseñadas para evocar emociones, capturar instantes y definir tu presencia.</p>
+        <a href="#coleccion" class="btn-ghost">Explorar Colección</a>
+    </section>
+<!-- Sección de Colección -->
+    <section id="coleccion" class="coleccion">
+        <!-- Título y párrafo aparecen primero -->
+        <h2 class="reveal">Nuestras Fragancias</h2>
+        <p class="reveal">Aromas creados con los ingredientes más puros del mundo.</p>
+
+        <div class="grid-productos">
+            <!-- Producto 1 (con delay-1) -->
+            <a href="#" class="producto reveal delay-1">
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=600&auto=format&fit=crop" alt="Perfume 1">
+                    
+                    <!-- Capa de ingredientes interactiva -->
+                    <div class="overlay-ingredientes">
+                        <span class="titulo-notas">Pirámide Olfativa</span>
+                        <span class="nota"><b>Salida:</b> Bergamota, Limón</span>
+                        <span class="nota"><b>Corazón:</b> Sándalo Australiano</span>
+                        <span class="nota"><b>Fondo:</b> Almizcle Blanco</span>
+                    </div>
+                </div>
+                <h3>Sándalo & Bergamota</h3>
+                <p class="notas-olfativas">Amaderado / Cítrico</p>
+                <p class="precio">$1,200 MXN</p>
+            </a>
+
+            <!-- Producto 2 -->
+            <a href="#" class="producto reveal delay-2">
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=600&auto=format&fit=crop" alt="Perfume 2">
+                    
+                    <!-- Capa de ingredientes interactiva -->
+                    <div class="overlay-ingredientes">
+                        <span class="titulo-notas">Pirámide Olfativa</span>
+                        <span class="nota"><b>Salida:</b> Pimienta Rosa</span>
+                        <span class="nota"><b>Corazón:</b> Rosa Turca, Clavo</span>
+                        <span class="nota"><b>Fondo:</b> Pachulí, Ámbar</span>
+                    </div>
+                </div>
+                <h3>Rosa Negra</h3>
+                <p class="notas-olfativas">Floral / Especiado</p>
+                <p class="precio">$1,450 MXN</p>
+            </a>
+
+            <!-- Producto 3 -->
+            <a href="#" class="producto reveal delay-3">
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?q=80&w=600&auto=format&fit=crop" alt="Perfume 3">
+                    
+                    <!-- Capa de ingredientes interactiva -->
+                    <div class="overlay-ingredientes">
+                        <span class="titulo-notas">Pirámide Olfativa</span>
+                        <span class="nota"><b>Salida:</b> Naranja Amarga</span>
+                        <span class="nota"><b>Corazón:</b> Orquídea, Cacao</span>
+                        <span class="nota"><b>Fondo:</b> Vainilla Bourbon</span>
+                    </div>
+                </div>
+                <h3>Vainilla Ahumada</h3>
+                <p class="notas-olfativas">Oriental / Dulce</p>
+                <p class="precio">$1,300 MXN</p>
+            </a>
+        </div>
+    </section>
+    <!-- Sección Historia -->
+    <div class="historia-texto reveal"></div>
+        <div class="historia-texto">
+            <h2>El Arte Detrás del Aroma</h2>
+            <p>Cada frasco de ESENCIA es el resultado de meses de exploración botánica y experimentación alquímica. Creemos que el perfume no es solo un accesorio, sino una extensión íntima de quien lo lleva.</p>
+            <p>Nuestros maestros perfumistas seleccionan de forma ética los ingredientes más exquisitos alrededor del mundo para destilar recuerdos, embotellar emociones y crear firmas olfativas absolutamente inolvidables.</p>
+        </div>
+        
+        <div class="historia-img reveal delay-2"></div>
+            <!-- Imagen evocativa del proceso o de ingredientes -->
+            <img src="https://images.unsplash.com/photo-1608528577891-eb05fceae403?q=80&w=800&auto=format&fit=crop" alt="Proceso de destilación y frascos de cristal">
+        </div>
+    </section>
+    <!-- Footer / Pie de página -->
+    <footer id="contacto">
+        <div class="footer-container">
+            
+            <!-- Columna 1: Marca -->
+            <div class="footer-col">
+                <h4>ESENCIA.</h4>
+                <p>Capturando instantes,<br>embotellando emociones.</p>
+            </div>
+            
+            <!-- Columna 2: Navegación -->
+            <div class="footer-col">
+                <h4>Explorar</h4>
+                <a href="#coleccion">Nuestra Colección</a>
+                <a href="#historia">Historia de la Marca</a>
+                <a href="#">Preguntas Frecuentes</a>
+                <a href="#">Envíos y Devoluciones</a>
+            </div>
+            
+            <!-- Columna 3: Contacto -->
+            <div class="footer-col">
+                <h4>Contacto</h4>
+                <p>hola@esenciaperfumes.com</p>
+                <p>+52 (33) 1234 5678</p>
+                <p>Guadalajara, Jalisco, México</p>
+                <br>
+                <p>
+                    <a href="#" style="display: inline-block; margin-right: 15px;">Instagram</a>
+                    <a href="#" style="display: inline-block;">TikTok</a>
+                </p>
+            </div>
+            
+            <!-- Columna 4: Suscripción -->
+            <div class="footer-col">
+                <h4>Únete a nuestro club</h4>
+                <p>Suscríbete para recibir acceso anticipado a nuevos aromas y ediciones limitadas.</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Tu correo electrónico" required>
+                    <button type="submit">Unirse</button>
+                </form>
+            </div>
+            
+        </div>
+        
+        <!-- Copyright -->
+        <div class="footer-bottom">
+            <p>&copy; 2026 ESENCIA. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <!-- Script para funcionalidad del menú -->
+    <script>
+        const menuToggle = document.querySelector('#mobile-menu');
+        const navMenu = document.querySelector('#nav-menu');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        // Abrir / Cerrar menú al hacer clic en la hamburguesa
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('is-active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Cerrar el menú automáticamente al hacer clic en cualquier sección
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('is-active');
+                navMenu.classList.remove('active');
+            });
+        }); // <-- Aquí se debe cerrar el forEach
+        
+        // Efecto de cristal en el Header al hacer scroll
+        const header = document.querySelector('header');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+        
+        // --- Lógica del Efecto Reveal (Aparecer al Scroll) ---
+        
+        const reveals = document.querySelectorAll('.reveal');
+
+        // Configuración del observador (umbral: 15% del elemento visible)
+        const observerOptions = {
+            root: null, // usa la ventana del navegador
+            threshold: 0.15, // el elemento debe ser 15% visible para activar
+        };
+
+        // Función que se ejecuta cuando el observador detecta un cambio
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                // Si el elemento es visible en pantalla...
+                if (entry.isIntersecting) {
+                    // ...le agregamos la clase 'active'
+                    entry.target.classList.add('active');
+                    // Opcional: Dejar de observar después de aparecer (aperece una sola vez)
+                    // observer.unobserve(entry.target);
+                }
+            });
+        };
+
+        // Creamos el observador
+        const observer = new IntersectionObserver(revealCallback, observerOptions);
+
+        // Le decimos al observador qué elementos vigilar
+        reveals.forEach(element => {
+            observer.observe(element);
+        });
+    </script>
+</body>
+</html>
